@@ -442,6 +442,15 @@ func (h *CommandHandler) Definitions(document *textdocument.TextDocument, positi
 		if !ok {
 			continue
 		}
+		if entry.Kind == Definition && entry.Binding != nil {
+			result = append(result, protocol.LocationLink{
+				OriginSelectionRange: &nodeRange,
+				TargetURI:            document.URI,
+				TargetRange:          nodeRange,
+				TargetSelectionRange: nodeRange,
+			})
+			continue
+		}
 		for _, item := range entry.Definition(node) {
 			value := item.Value
 			if entry.Transform != nil {

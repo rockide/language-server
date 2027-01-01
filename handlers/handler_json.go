@@ -418,6 +418,18 @@ func (j *JsonHandler) Definitions(document *textdocument.TextDocument, position 
 	if !ok {
 		return res
 	}
+	nodeRange := protocol.Range{
+		Start: document.PositionAt(node.Offset),
+		End:   document.PositionAt(node.Offset + node.Length),
+	}
+	if entry.Kind == Definition && entry.Binding != nil {
+		return append(res, protocol.LocationLink{
+			OriginSelectionRange: &nodeRange,
+			TargetURI:            document.URI,
+			TargetRange:          nodeRange,
+			TargetSelectionRange: nodeRange,
+		})
+	}
 	if entry.Transform != nil {
 		nodeValue = entry.Transform(nodeValue)
 	}
@@ -427,11 +439,8 @@ func (j *JsonHandler) Definitions(document *textdocument.TextDocument, position 
 			continue
 		}
 		location := protocol.LocationLink{
-			OriginSelectionRange: &protocol.Range{
-				Start: document.PositionAt(node.Offset),
-				End:   document.PositionAt(node.Offset + node.Length),
-			},
-			TargetURI: item.URI,
+			OriginSelectionRange: &nodeRange,
+			TargetURI:            item.URI,
 		}
 		if item.Range != nil {
 			location.TargetRange = *item.Range
