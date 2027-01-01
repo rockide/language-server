@@ -15,6 +15,7 @@ import (
 )
 
 func (s *Server) Initialize(ctx context.Context, params *protocol.InitializeParams) (*protocol.InitializeResult, error) {
+	log.Printf("Rockide version: %s", s.version)
 	if params.ProcessID != nil {
 		log.Printf("Process ID: %d", *params.ProcessID)
 	}
